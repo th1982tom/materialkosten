@@ -1,7 +1,7 @@
 // Module scope prevents global class redeclarations. Never reuse the legacy
 // element: browsers cannot replace a custom element once it is registered.
 const panelElement = new URL(import.meta.url).searchParams.get("element")
-  || "materialkosten-panel-v0-7-18";
+  || "materialkosten-panel-v0-7-19";
 class MaterialkostenPanel extends HTMLElement {
   set hass(hass){
     this._hass=hass;
@@ -67,7 +67,7 @@ class MaterialkostenPanel extends HTMLElement {
     const mats=this.attrs().materialien||[];
     const opts=mats.map(m=>`<option value="${this.esc(m.id)}">${this.esc(m.name)} – ${Number(m.unit_price).toFixed(2)} €/${this.esc(m.unit)}</option>`).join("");
     this.dialog("Material erfassen",`
-      <label>Material auswählen<select name="material">${opts}<option value="">Freie Eingabe / neues Material</option></select></label>
+      <label>Material auswählen<select name="material"><option value="" selected>Freie Eingabe / neues Material</option>${opts}</select></label>
       <div class="free-material">
         <label>Materialname<input name="name" required placeholder="Material eingeben"></label>
         <label>Einheit<input name="unit" required value="Stk."></label>
@@ -91,7 +91,7 @@ class MaterialkostenPanel extends HTMLElement {
     const upd=()=>{
       const m=mats.find(x=>x.id===sel.value);
       free.hidden=!!m;name.disabled=!!m;unit.disabled=!!m;save.disabled=!!m;
-      if(m)price.value=Number(m.unit_price).toFixed(2);
+      price.value=m?Number(m.unit_price).toFixed(2):"0.00";
     };sel.onchange=upd;upd();
   }
 
