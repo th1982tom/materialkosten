@@ -132,3 +132,7 @@ Offene und laufende Aufträge stehen vor abgeschlossenen Aufträgen. Innerhalb b
 
 ## v0.7.18
 Abgeschlossene Aufträge sind gegen Bearbeiten, Buchen und Löschen gesperrt, auch über Services. Statusänderungen bleiben möglich. Arbeitszeiten über Von/Bis eingeben; Bis vor Von gilt als Folgetag. Alte Stundenwerte bleiben erhalten, bei Bearbeitung werden Uhrzeiten ergänzt. Neue Aufträge erhalten automatisch die nächste Jahresnummer; gespeicherter Zähler verhindert Wiedervergabe gelöschter Nummern. Vorhandene Daten bleiben erhalten.
+
+
+## v0.7.19
+Material erfassen startet immer mit Freie Eingabe / neues Material und Einzelpreis 0,00 €. Vorhandene Stammdaten bleiben auswählbar. Beim Wechsel zurück zur freien Eingabe wird der Preis auf 0,00 € zurückgesetzt.
