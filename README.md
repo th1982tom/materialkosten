@@ -136,3 +136,11 @@ Abgeschlossene Aufträge sind gegen Bearbeiten, Buchen und Löschen gesperrt, au
 
 ## v0.7.19
 Material erfassen startet immer mit Freie Eingabe / neues Material und Einzelpreis 0,00 €. Vorhandene Stammdaten bleiben auswählbar. Beim Wechsel zurück zur freien Eingabe wird der Preis auf 0,00 € zurückgesetzt.
+
+## v0.7.20
+
+- Unter **Auftrag bearbeiten**: **Bezahlt am** und **Zahlungsart** (z. B. Bar, Überweisung, PayPal). Die optionalen Angaben beziehen sich auf den bereits bezahlten Gesamtbetrag. Bestehende Beträge bleiben erhalten; fehlende Zahlungsangaben werden nicht erfunden.
+- In den Auftragsdetails: **Materialliste als PDF** erstellt einen direkten Download mit Auftragsnummer, Kunde, Materialpositionen, Buchungsdaten, Mengen, Preisen, Materialsumme und Zahlungsangaben. Arbeitskosten und Auftragssumme werden separat ausgewiesen.
+- Die PDF enthält durchsuchbaren Text und eingebettete Schrift, wiederholte Tabellenüberschriften, Seitenzahlen und Dokumentmetadaten für die Ablage in Paperless. Lange Listen werden automatisch umgebrochen. Auch abgeschlossene Aufträge können exportiert werden.
+- Der Export erfordert eine Home-Assistant-Anmeldung, erstellt keine öffentlich erreichbaren Dateien und verändert keine Daten. ReportLab 4.4.9 wird als Abhängigkeit von Home Assistant installiert.
+- Auftragssperre, automatische Nummern, Von/Bis-Zeiten und freie Materialeingabe mit 0,00 € bleiben erhalten.

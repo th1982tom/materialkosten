@@ -1,19 +1,26 @@
-# Installation
+# Materialkosten v0.7.20 installieren
 
-HACS Repository:
-https://github.com/th1982tom/materialkosten
+Repository: https://github.com/th1982tom/materialkosten
 
-Nach Installation und Neustart:
-Einstellungen → Geräte & Dienste → Integration hinzufügen → Materialkosten.
+Nach Veröffentlichung in HACS/Marketplace aktualisieren und Home Assistant neu starten.
+Bei manueller Installation den Ordner `custom_components/materialkosten` aus der ZIP
+in die Home-Assistant-Konfiguration übernehmen und danach neu starten.
+Die Integration nicht löschen oder neu anlegen. Der Speicherschlüssel
+`.storage/materialkosten.data` und Speicherversion 2 bleiben unverändert.
 
-Es ist keine zusätzliche Lovelace-Ressource notwendig.
+Home Assistant installiert die PDF-Abhängigkeit `reportlab==4.4.9` aus dem Paketregister.
+Für die erste Installation dieser Abhängigkeit benötigt Home Assistant Internetzugriff.
+Es sind keine zusätzliche Lovelace-Ressource und kein externer PDF-Dienst notwendig.
 
-## Update auf v0.7.12
+## Zahlungsangaben und PDF
 
-ZIP im GitHub-Repository entpacken, sodass custom_components/materialkosten direkt im Repository liegt. Commit und Release mit Tag v0.7.12 erstellen. Danach in HACS aktualisieren und Home Assistant neu starten, damit die neue Python-Panel-Konfiguration aktiv wird. Die Integration nicht löschen oder neu anlegen.
+Auftrag öffnen → Auftrag bearbeiten → Bezahlt am / Zahlungsart eintragen.
+Bei abgeschlossenen Aufträgen zuerst den Status wieder ändern.
+Ein leer gelassenes Zahlungsdatum oder eine leere Zahlungsart bedeutet „Nicht angegeben“.
+Die Angaben beziehen sich auf den vorhandenen Gesamtbetrag „Bereits bezahlt“.
 
-Bestehende Daten in .storage/materialkosten.data bleiben erhalten (Speicherversion 2). Zur Sicherung vor dem Update ein Home-Assistant-Backup erstellen.
-
-Alte manuelle Materialkosten-Lovelace-Ressourcen und alte panel_custom-Einträge entfernen, sofern vorhanden. Alte /local- oder /hacsfiles-Skripte gehören nicht zur aktuellen Integration und können weiterhin eigene Konsolenfehler erzeugen. v0.7.10 nutzt einen separaten Elementnamen und benötigt diese Einträge nicht. Andere Ressourcen unverändert lassen.
-
-Nach dem Neustart das Materialkosten-Panel öffnen. Für den ersten Aufruf der aktuellen Panel-Konfiguration eine bereits lange geöffnete Browserseite gegebenenfalls einmal neu laden; danach benötigt die neue Ansicht keinen wiederholten Reload.
+Auftrag öffnen → Materialliste als PDF → PDF im Download-Ordner ablegen und in Paperless importieren.
+Der Export steht auch bei abgeschlossenen Aufträgen zur Verfügung und verändert nichts am Auftrag.
+Er enthält die Materialpositionen; Arbeitskosten werden nur als separate Summe ausgewiesen.
+Die PDF wird bei jedem Download aus dem aktuellen Stand erzeugt. Eine direkte Übertragung
+zu Paperless ist nicht erforderlich und nicht Bestandteil dieses Exports.
