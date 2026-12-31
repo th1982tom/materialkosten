@@ -26,6 +26,13 @@ update_project:
       name: Bereits bezahlt
       description: Bisher insgesamt erhaltener Betrag in Euro. Ersetzt den vorherigen Zahlbetrag.
       selector: {number: {min: 0, max: 999999999999.99, step: 0.01, mode: box, unit_of_measurement: EUR}}
+    payment_date:
+      name: Bezahlt am
+      selector: {date: {}}
+    payment_method:
+      name: Zahlungsart
+      description: Zum Beispiel Bar, Überweisung, PayPal oder Karte.
+      selector: {text: {}}
 remove_project:
   name: Projekt löschen
   fields:

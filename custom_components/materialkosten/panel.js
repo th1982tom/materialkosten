@@ -1,7 +1,7 @@
 // Module scope prevents global class redeclarations. Never reuse the legacy
 // element: browsers cannot replace a custom element once it is registered.
 const panelElement = new URL(import.meta.url).searchParams.get("element")
-  || "materialkosten-panel-v0-7-19";
+  || "materialkosten-panel-v0-7-20";
 class MaterialkostenPanel extends HTMLElement {
   set hass(hass){
     this._hass=hass;
@@ -49,10 +49,14 @@ class MaterialkostenPanel extends HTMLElement {
       <label>Kunde<input name="customer" value="${this.esc(project.customer||"")}"></label>
       <label>Bereits bezahlt (€)<input name="paid" type="number" min="0" max="999999999999.99" step="0.01" value="${(Number(project.paid_cents||0)/100).toFixed(2)}"></label>
       <div class="sub">Bisher insgesamt erhaltener Betrag. Leer entspricht 0 €.</div>
+      <label>Bezahlt am<input name="payment_date" type="date" value="${this.esc(project.payment_date||"")}"></label>
+      <label>Zahlungsart<input name="payment_method" maxlength="200" placeholder="z. B. Bar, Überweisung, PayPal, Karte" value="${this.esc(project.payment_method||"")}"></label>
+      <div class="sub">Optionale Angaben zum bereits bezahlten Betrag.</div>
       <label>Notiz / zusätzlicher Text<textarea name="note" rows="5">${this.esc(project.note||"")}</textarea></label>`,
       async f=>this.call("update_project",{
         project_id:project.id,order_number:f.get("order")||"",name:f.get("name"),
-        customer:f.get("customer")||"",note:f.get("note")||"",paid_amount:f.get("paid")||"0"
+        customer:f.get("customer")||"",note:f.get("note")||"",paid_amount:f.get("paid")||"0",
+        payment_date:f.get("payment_date")||"",payment_method:f.get("payment_method")||""
       }));
   }
 
@@ -152,6 +156,30 @@ class MaterialkostenPanel extends HTMLElement {
   }
 
   status(id,status){return this.call("update_project_status",{project_id:id,status})}
+  dateText(value){
+    const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||"");
+    return match?`${match[3]}.${match[2]}.${match[1]}`:"Nicht angegeben";
+  }
+  async downloadMaterials(project,button){
+    if(button.disabled)return;
+    button.disabled=true;button.textContent="PDF wird erstellt …";
+    let url;
+    try{
+      const response=await this._hass.fetchWithAuth(`/api/materialkosten/projects/${encodeURIComponent(project.id)}/materials.pdf`);
+      if(!response.ok)throw new Error(response.status===404?"Der Auftrag existiert nicht mehr.":"Die PDF konnte nicht erstellt werden.");
+      const blob=await response.blob();
+      url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      const number=project.order_number||project.auftragsnummer||project.id;
+      link.download=`Materialliste_${number}_${project.name||"Auftrag"}.pdf`.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_");
+      document.body.appendChild(link);link.click();link.remove();
+    }catch(err){alert(`PDF-Download fehlgeschlagen: ${err.message||err}`)}
+    finally{
+      if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);
+      button.disabled=false;button.textContent="Materialliste als PDF";
+    }
+  }
   async remove(id,name){if(confirm(`Auftrag "${name}" wirklich löschen?`)){await this.call("remove_project",{project_id:id});this._selectedProject=null;this.render()}}
   async removeItem(id,name){
     if(confirm(`Materialposition "${name}" wirklich löschen?`)){
@@ -217,6 +245,7 @@ class MaterialkostenPanel extends HTMLElement {
 
         ${locked?`<p role="status">Dieser Auftrag ist abgeschlossen und gesperrt. Zum Bearbeiten zuerst den Status auf Offen oder In Bearbeitung ändern.</p>`:""}
         <div class="pactions">
+          <button id="pdfmaterials" class="back">Materialliste als PDF</button>
           <button ${disabled} id="editproject" class="back">Auftrag bearbeiten</button><button ${disabled} id="addm">＋ Material</button><button ${disabled} id="addw">＋ Arbeit</button><button ${disabled} id="newmat" class="back">＋ Materialstamm</button><button ${disabled} id="delete" class="delete">Auftrag löschen</button>
         </div>
 
@@ -225,6 +254,7 @@ class MaterialkostenPanel extends HTMLElement {
           <div class="card"><div class="meta-label">Arbeitszeit</div><div class="meta-value">${workTotal.toFixed(2)} €</div></div>
           <div class="card"><div class="meta-label">Gesamt</div><div class="meta-value">${total.toFixed(2)} €</div></div>
           <div class="card"><div class="meta-label">Bereits bezahlt</div><div class="meta-value">${payment.paid}</div></div>
+          <div class="card"><div class="meta-label">Bezahlt am</div><div class="meta-value">${this.esc(this.dateText(selected.payment_date))}</div><div class="sub">Zahlungsart: ${this.esc(selected.payment_method||"Nicht angegeben")}</div></div>
           <div class="card"><div class="meta-label">${payment.label}</div><div class="meta-value">${payment.amount}</div></div>
         </div>
 
@@ -241,6 +271,7 @@ class MaterialkostenPanel extends HTMLElement {
       </div>`;
 
       this.querySelector("#back").onclick=()=>{this._selectedProject=null;this.render()};
+      this.querySelector("#pdfmaterials").onclick=e=>this.downloadMaterials(selected,e.currentTarget);
       this.querySelector("#addm").onclick=()=>this.addMaterial(selected.id);
       this.querySelector("#addw").onclick=()=>this.work(selected.id);
       this.querySelector("#newmat").onclick=()=>this.material();

@@ -27,6 +27,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     manager = MaterialManager(hass)
     await manager.async_load()
     hass.data[DOMAIN] = manager
+    from .pdf_view import MaterialListPDFView
+    hass.http.register_view(MaterialListPDFView(manager))
 
     # Read the installed manifest and bytes outside the event loop. Both the
     # module URL and element name change with every frontend build.

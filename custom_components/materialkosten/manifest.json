@@ -1,7 +1,8 @@
 {
   "domain": "materialkosten",
   "name": "Materialkosten",
-  "version": "0.7.19",
+  "version": "0.7.20",
+  "requirements": ["reportlab==4.4.9"],
   "documentation": "https://github.com/th1982tom/materialkosten",
   "issue_tracker": "https://github.com/th1982tom/materialkosten/issues",
   "codeowners": [],

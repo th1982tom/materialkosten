@@ -103,7 +103,7 @@ class MaterialManager:
         project = self.data["projects"].get(project_id)
         if project is None:
             raise ValueError("Der Auftrag existiert nicht mehr.")
-        if changes.keys() - {"name", "customer", "note", "order_number", "paid_amount"}:
+        if changes.keys() - {"name", "customer", "note", "order_number", "paid_amount", "payment_date", "payment_method"}:
             raise ValueError("Unbekanntes Auftragsfeld.")
         paid_cents = None
         if "paid_amount" in changes:
@@ -120,6 +120,16 @@ class MaterialManager:
                 raise ValueError("Bitte einen gültigen, nicht negativen Zahlbetrag mit höchstens zwei Nachkommastellen eingeben.") from err
         if any(not isinstance(value, str) for value in changes.values()):
             raise ValueError("Auftragsfelder müssen Text enthalten.")
+        if "payment_date" in changes:
+            value = changes["payment_date"].strip()
+            try:
+                changes["payment_date"] = date.fromisoformat(value).isoformat() if value else ""
+            except ValueError as err:
+                raise ValueError("Bitte ein gültiges Zahlungsdatum eingeben.") from err
+        if "payment_method" in changes:
+            changes["payment_method"] = changes["payment_method"].strip()
+            if len(changes["payment_method"]) > 200:
+                raise ValueError("Die Zahlungsart darf höchstens 200 Zeichen enthalten.")
         if "name" in changes:
             changes["name"] = changes["name"].strip()
             if not changes["name"]:
